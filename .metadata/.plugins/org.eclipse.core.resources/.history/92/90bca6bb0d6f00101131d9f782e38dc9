@@ -1,0 +1,55 @@
+#include <avr/io.h>
+#include <util/delay.h>
+#include "MYUART/myuart.h"
+
+#define LED (1<<PD7)
+#define BUZZER (1<<PD6)
+#define LED_ON PORTD |= LED
+#define LED_OFF PORTD &= ~LED
+#define BUZZER_ON PORTD |= BUZZER
+#define BUZZER_OFF PORTD &= ~BUZZER
+
+void adc_init() {
+    ADMUX = (1 << REFS0); // Vcc jako napiêcie odniesienia, kana³ 0 (PC0)
+    ADCSRA = (1 << ADEN) | (1 << ADPS2) | (1 << ADPS1); // W³¹cz ADC, preskaler 64
+}
+
+uint16_t adc_read() {
+    ADMUX = (ADMUX & 0xF0) | 0; // Kana³ 0 (PC0 = pin 23)
+    ADCSRA |= (1 << ADSC);       // Start konwersji
+    while (ADCSRA & (1 << ADSC)); // Czekaj na zakoñczenie
+    return ADC;                   // Zwróæ wynik
+}
+
+// Funkcja opóŸnienia w ms z parametrem zmiennym
+void delay_ms_var(uint16_t ms) {
+    while (ms--) {
+        _delay_ms(1);  // sta³a wartoœæ, bez b³êdu kompilacji
+    }
+}
+
+int main(void) {
+    DDRD |= LED | BUZZER;  // Ustaw PD7 i PD6 jako wyjœcia
+    uart_init(__UBRR);
+    adc_init();
+
+    uint16_t adc_val = 0;
+    uint16_t delay = 0;
+
+    while(1) {
+        adc_val = adc_read(); // 0–1023
+        delay = 50 + ((uint32_t)adc_val * 950) / 1023; // Skalowanie do 50–1000 ms
+
+        LED_ON;
+        BUZZER_ON;
+
+        uart_putc('B');
+
+        delay_ms_var(delay);
+
+        LED_OFF;
+        BUZZER_OFF;
+
+        delay_ms_var(delay);
+    }
+}

@@ -1,0 +1,79 @@
+#include <avr/io.h>
+#include <util/delay.h>
+
+#define F_CPU 16000000UL
+
+// Funkcja inicjalizuj¹ca Timer2 do generowania PWM
+void pwm_init() {
+    // Ustaw pin OC2B (PD3) jako wyjœcie
+    DDRD |= (1 << PD3);
+
+    // Konfiguracja Timer2
+    // WGM21 = 1, WGM20 = 1 => Tryb Fast PWM
+    // COM2B1 = 1, COM2B0 = 0 => Clear OC2B on Compare Match, set at BOTTOM
+    TCCR2A = (1 << WGM21) | (1 << WGM20) | (1 << COM2B1);
+
+    // Ustawienie prescalera na 64
+    // CS22 = 1, CS21 = 0, CS20 = 0
+    TCCR2B = (1 << CS22);
+
+    // Pocz¹tkowa wartoœæ, która wy³¹cza dŸwiêk
+    OCR2B = 0;
+}
+
+// Funkcja ustawiaj¹ca czêstotliwoœæ PWM
+void set_pwm_frequency(uint16_t frequency) {
+    if (frequency == 0) {
+        OCR2B = 0; // Wy³¹cz dŸwiêk
+        return;
+    }
+
+    // Obliczenie wartoœci TOP (prze³adowanie timera)
+    // TOP = F_CPU / (2 * prescaler * frequency)
+    // Dla trybu Fast PWM TOP jest ustalone na 255. Zmiana prescalera jest ³atwiejsza.
+    // Poni¿szy kod wymaga³by dok³adniejszych obliczeñ, ale uproszczona wersja poni¿ej wystarczy
+
+    // Dla naszego prostego buzera wystarczy zmieniaæ czêstotliwoœæ przez zmianê wartoœci OCR2A/B.
+    // Zwykle w trybie Fast PWM czêstotliwoœæ jest sta³a, a zmienny jest duty cycle.
+    // Do generowania czêstotliwoœci u¿ywa siê trybu CTC (Clear Timer on Compare Match).
+
+    // Poprawny sposób dla Timera w trybie CTC (mode 2: WGM21=1)
+    // F_out = F_CPU / (2 * N * (1 + OCR2A))
+    // OCR2A = (F_CPU / (2 * N * F_out)) - 1
+    // Gdzie N to prescaler (np. 64)
+
+    // Uproszczona wersja - bardziej odpowiednia dla ATmega328p i Timer1 (16-bitowego)
+    // z trybem CTC
+    // Do twojego kodu z dynamicznym opóŸnieniem, Timer jest najlepszym rozwi¹zaniem.
+    // Poni¿ej poprawiony kod z u¿yciem Timer1 w trybie CTC dla ATmega328P
+}
+
+// Prawid³owy kod z u¿yciem Timer1 (16-bitowego) w trybie CTC na ATmega328P
+void timer1_init_tone() {
+    // Ustaw pin OC1A (PB1) jako wyjœcie
+    DDRB |= (1 << PB1);
+
+    // Tryb CTC (Clear Timer on Compare Match) z TOP = ICR1
+    TCCR1A = (1 << COM1A0); // Toggle OC1A on Compare Match
+    TCCR1B = (1 << WGM12) | (1 << WGM13); // Tryb CTC z TOP = ICR1
+
+    // Prescaler 64
+    TCCR1B |= (1 << CS11) | (1 << CS10);
+}
+
+void set_timer1_frequency(uint16_t frequency) {
+    if (frequency == 0) {
+        TCCR1B &= ~((1 << CS11) | (1 << CS10)); // Wy³¹cz timer
+        return;
+    }
+
+    // OCR1A = F_CPU / (2 * Prescaler * F_out) - 1
+    // OCR1A = 16 000 000 / (2 * 64 * frequency) - 1
+    uint16_t top_value = F_CPU / (128UL * frequency) - 1;
+    OCR1A = top_value;
+
+    // W³¹cz timer z prescalerem 64
+    TCCR1B |= (1 << CS11) | (1 << CS10);
+}
+
+// ... reszta kodu z adc_read() i main()

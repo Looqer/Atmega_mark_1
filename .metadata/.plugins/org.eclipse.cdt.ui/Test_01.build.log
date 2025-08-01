@@ -1,0 +1,33 @@
+21:30:16 **** Incremental Build of configuration Release for project Test_01 ****
+make all 
+'Invoking: Print Size'
+avr-size --format=avr --mcu=atmega8 Test_01.elf
+AVR Memory Usage
+----------------
+Device: atmega8
+
+Program:    1670 bytes (20.4% Full)
+(.text + .data + .bootloader)
+
+Data:         10 bytes (1.0% Full)
+(.data + .bss + .noinit)
+
+
+'Finished building: sizedummy'
+' '
+'Invoking: AVRDude'
+C:\Users\Looqer\Documents\MkClipse\avrdude\avrdude -pm8 -cusbasp -Uflash:w:Test_01.hex:a
+
+Please wait ...
+avrdude_mk.exe: error: could not find USB device "USBasp" with vid=0x16c0 pid=0x5dc
+
+avrdude_mk.exe done.  Thank you.
+
+Compiled special for http://forum.atnel.pl (v5.11.1)
+
+
+'Finished building: avrdudedummy'
+' '
+
+21:30:17 Build Finished. 0 errors, 0 warnings. (took 860ms)
+

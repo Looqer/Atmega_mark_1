@@ -1,0 +1,39 @@
+/*
+ * main.c
+ *
+ *  Created on: 16 kwi 2024
+ *      Author: Looqer
+ */
+
+#include <avr/io.h>
+#include <util/delay.h>
+
+#define F_CPU 8000000UL  // Czêstotliwoœæ procesora 8 MHz
+
+// Funkcja inicjalizuj¹ca UART
+void uart_init(unsigned int ubrr) {
+    UBRRH = (unsigned char)(ubrr >> 8);  // Ustawienie górnej czêœci wartoœci baud rate
+    UBRRL = (unsigned char)(ubrr);       // Ustawienie dolnej czêœci wartoœci baud rate
+    UCSRB = (1 << TXEN);  // W³¹czenie nadawania
+    UCSRC = (1 << UCSZ1) | (1 << UCSZ0);  // Ustawienie 8 bitów danych
+}
+
+// Funkcja wysy³aj¹ca pojedynczy znak przez UART
+void uart_putc(char c) {
+    while (!(UCSRA & (1 << UDRE)));  // Czekaj, a¿ bufor nadawania bêdzie pusty
+    UDR = c;  // Wys³anie znaku do rejestru danych
+}
+
+int main(void) {
+    uart_init(51);  // Ustawienie baud rate na 9600 (dla F_CPU = 8 MHz)
+
+    while (1) {
+        uart_putc('A');  // Wysy³anie znaku 'A'
+        _delay_ms(1000);  // OpóŸnienie 1 sekunda
+    }
+
+    return 0;
+}
+
+
+

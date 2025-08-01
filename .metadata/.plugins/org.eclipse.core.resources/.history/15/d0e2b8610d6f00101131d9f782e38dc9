@@ -1,0 +1,51 @@
+#include <avr/io.h>
+#include <util/delay.h>
+#include <avr/interrupt.h>
+#include <avr/pgmspace.h>
+
+#include "MYUART/myuart.h"
+
+#define LED (1<<PD7)
+#define BUZZER (1<<PD6)
+
+#define LED_ON PORTD |= LED
+#define LED_OFF PORTD &= ~LED
+
+// Inicjalizacja ADC
+void adc_init() {
+    ADMUX = (1 << REFS0); // Vcc jako napiêcie odniesienia, kana³ 0 (PC0)
+    ADCSRA = (1 << ADEN) | (1 << ADPS2) | (1 << ADPS1); // W³¹cz ADC, preskaler 64
+}
+
+// Odczyt z kana³u ADC0
+uint16_t adc_read() {
+    ADMUX = (ADMUX & 0xF0) | 0; // Kana³ 0 (PC0 = pin 23)
+    ADCSRA |= (1 << ADSC); // Start konwersji
+    while (ADCSRA & (1 << ADSC)); // Czekaj na zakoñczenie
+    return ADC; // Zwróæ wynik
+}
+
+#define BUZZER_FREQ 2000  // 2 kHz dŸwiêk buzzera
+
+int main(void) {
+    DDRD |= LED | BUZZER;
+    uart_init(__UBRR);
+    adc_init();
+
+    uint16_t adc_val = 0;
+    uint16_t delay = 0;
+
+    while(1) {
+        adc_val = adc_read();
+        delay = 50 + ((uint32_t)adc_val * 950) / 1023;
+
+        // Dioda ON i buzzer piszczy ci¹gle przez delay ms
+        LED_ON;
+        buzzer_tone(BUZZER_FREQ, delay);
+
+        // Dioda OFF i buzzer wy³¹czony przez delay ms
+        LED_OFF;
+        PORTD &= ~BUZZER;
+        _delay_ms(delay);
+    }
+}

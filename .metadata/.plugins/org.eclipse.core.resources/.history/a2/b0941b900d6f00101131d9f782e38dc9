@@ -1,0 +1,83 @@
+#include <avr/io.h>
+#include <util/delay.h>
+#include <avr/interrupt.h>
+#include <avr/pgmspace.h>
+
+#include "MYUART/myuart.h"
+
+#define LED (1<<PD7)
+#define BUZZER (1<<PD6)
+
+#define LED_ON PORTD |= LED
+#define LED_OFF PORTD &= ~LED
+
+// Inicjalizacja ADC
+void adc_init() {
+    ADMUX = (1 << REFS0); // Vcc jako napiêcie odniesienia, kana³ 0 (PC0)
+    ADCSRA = (1 << ADEN) | (1 << ADPS2) | (1 << ADPS1); // W³¹cz ADC, preskaler 64
+}
+
+// Odczyt z kana³u ADC0
+uint16_t adc_read() {
+    ADMUX = (ADMUX & 0xF0) | 0; // Kana³ 0 (PC0 = pin 23)
+    ADCSRA |= (1 << ADSC); // Start konwersji
+    while (ADCSRA & (1 << ADSC)); // Czekaj na zakoñczenie
+    return ADC; // Zwróæ wynik
+}
+
+// Funkcja generuj¹ca ton na buzzerze o zadanej czêstotliwoœci i czasie
+void buzzer_tone(uint16_t frequency, uint16_t duration_ms) {
+    if (frequency == 0) return;
+
+    uint16_t half_period_us = 1000000UL / (frequency * 2);
+    if (half_period_us < 10) half_period_us = 10; // minimalne opóŸnienie 10us
+
+    uint32_t cycles = (uint32_t)frequency * duration_ms / 1000;
+
+    for (uint32_t i = 0; i < cycles; i++) {
+        PORTD |= BUZZER;
+
+        // Dzielimy delay na mniejsze kawa³ki 10us
+        uint16_t t = half_period_us;
+        while (t > 10) {
+            _delay_us(10);
+            t -= 10;
+        }
+        if (t > 0) _delay_us(t);
+
+        PORTD &= ~BUZZER;
+
+        t = half_period_us;
+        while (t > 10) {
+            _delay_us(10);
+            t -= 10;
+        }
+        if (t > 0) _delay_us(t);
+    }
+}
+
+int main (void) {
+    DDRD |= LED | BUZZER;  // PD7 i PD6 jako wyjœcia
+    uart_init(__UBRR);
+    adc_init();
+
+    uint16_t adc_val = 0;
+    uint16_t delay = 0;
+    uint16_t buzzer_freq = 2000; // np. 2 kHz - sta³a czêstotliwoœæ buzzera
+
+    while(1) {
+        adc_val = adc_read(); // 0–1023
+        delay = 50 + ((uint32_t)adc_val * 950) / 1023; // skalowanie do 50–1000 ms
+
+        // Dioda i buzzer w³¹czone na czas delay (buzzer piszczy)
+        LED_ON;
+        buzzer_tone(buzzer_freq, delay);
+
+        // Dioda i buzzer wy³¹czone na czas delay
+        LED_OFF;
+        PORTD &= ~BUZZER;
+        _delay_ms(delay);
+
+        uart_putc('B');
+    }
+}

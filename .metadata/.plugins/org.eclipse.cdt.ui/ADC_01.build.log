@@ -1,0 +1,42 @@
+21:28:43 **** Incremental Build of configuration Release for project ADC_01 ****
+make all 
+'Building file: ../main.c'
+'Invoking: AVR Compiler'
+avr-gcc -Wall -Os -fpack-struct -fshort-enums -ffunction-sections -fdata-sections -std=gnu99 -funsigned-char -funsigned-bitfields -mmcu=atmega8 -DF_CPU=8000000UL -MMD -MP -MF"main.d" -MT"main.o" -c -o "main.o" "../main.c"
+'Finished building: ../main.c'
+' '
+'Building target: ADC_01.elf'
+'Invoking: AVR C Linker'
+avr-gcc -Wl,-Map,ADC_01.map -mmcu=atmega8 -o "ADC_01.elf"  ./MYUART/myuart.o  ./main.o   
+'Finished building target: ADC_01.elf'
+' '
+'Invoking: AVR Create Extended Listing'
+avr-objdump -h -S ADC_01.elf  >"ADC_01.lss"
+'Finished building: ADC_01.lss'
+' '
+'Create Flash image (ihex format)'
+avr-objcopy -R .eeprom -R .fuse -R .lock -R .signature -O ihex ADC_01.elf  "ADC_01.hex"
+'Finished building: ADC_01.hex'
+' '
+'Create eeprom image (ihex format)'
+avr-objcopy -j .eeprom --no-change-warnings --change-section-lma .eeprom=0 -O ihex ADC_01.elf  "ADC_01.eep"
+'Finished building: ADC_01.eep'
+' '
+'Invoking: Print Size'
+avr-size --format=avr --mcu=atmega8 ADC_01.elf
+AVR Memory Usage
+----------------
+Device: atmega8
+
+Program:     356 bytes (4.3% Full)
+(.text + .data + .bootloader)
+
+Data:          0 bytes (0.0% Full)
+(.data + .bss + .noinit)
+
+
+'Finished building: sizedummy'
+' '
+
+21:28:44 Build Finished. 0 errors, 0 warnings. (took 951ms)
+

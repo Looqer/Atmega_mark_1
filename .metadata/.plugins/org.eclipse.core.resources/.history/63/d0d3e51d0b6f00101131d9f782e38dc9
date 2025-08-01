@@ -1,0 +1,33 @@
+/*
+ * main.c
+ *
+ *  Created on: 17 kwi 2024
+ *      Author: Looqer
+ */
+
+
+#include <avr/io.h>
+#include <util/delay.h>
+#include <avr/interrupt.h>
+#include <avr/pgmspace.h>
+
+#include "MYUART/myuart.h"
+
+#define LED (1<<PD7)
+#define LED_ON PORTD |= LED
+#define LED_OFF PORTD &= ~LED
+#define LED_TOG PORTD ^= LED
+
+int main (void)	{
+
+	DDRD |= LED;
+	uart_init (__UBRR);
+
+	while(1){
+
+		uart_putc('A');
+
+		LED_TOG;
+		_delay_ms(500);
+	}
+}

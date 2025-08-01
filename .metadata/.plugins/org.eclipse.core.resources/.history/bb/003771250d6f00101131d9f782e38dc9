@@ -1,0 +1,58 @@
+#include <avr/io.h>
+#include <util/delay.h>
+#include <avr/interrupt.h>
+#include <avr/pgmspace.h>
+
+#include "MYUART/myuart.h"
+
+#define LED (1<<PD7)
+#define BUZZER (1<<PD6)
+
+#define LED_ON PORTD |= LED
+#define LED_OFF PORTD &= ~LED
+
+// Inicjalizacja ADC
+void adc_init() {
+    ADMUX = (1 << REFS0); // Vcc jako napiêcie odniesienia, kana³ 0 (PC0)
+    ADCSRA = (1 << ADEN) | (1 << ADPS2) | (1 << ADPS1); // W³¹cz ADC, preskaler 64
+}
+
+// Odczyt z kana³u ADC0
+uint16_t adc_read() {
+    ADMUX = (ADMUX & 0xF0) | 0; // Kana³ 0 (PC0 = pin 23)
+    ADCSRA |= (1 << ADSC); // Start konwersji
+    while (ADCSRA & (1 << ADSC)); // Czekaj na zakoñczenie
+    return ADC; // Zwróæ wynik
+}
+
+int main (void) {
+    DDRD |= LED | BUZZER;  // Ustawiamy PD7 (dioda) i PD6 (buzzer) jako wyjœcia
+    uart_init(__UBRR);
+    adc_init();
+
+    uint16_t adc_val = 0;
+    uint16_t delay = 0;
+
+    while(1) {
+        adc_val = adc_read(); // 0–1023
+        delay = 50 + ((uint32_t)adc_val * 950) / 1023; // Skalowanie do 50–1000 ms
+
+        // W³¹czamy diodê i buzzer jednoczeœnie
+        LED_ON;
+        PORTD |= BUZZER;  // buzzer ON
+
+        uart_putc('B');
+
+        for (uint16_t i = 0; i < delay; i++) {
+            _delay_ms(1);
+        }
+
+        // Wy³¹czamy diodê i buzzer
+        LED_OFF;
+        PORTD &= ~BUZZER;  // buzzer OFF
+
+        for (uint16_t i = 0; i < delay; i++) {
+            _delay_ms(1);
+        }
+    }
+}

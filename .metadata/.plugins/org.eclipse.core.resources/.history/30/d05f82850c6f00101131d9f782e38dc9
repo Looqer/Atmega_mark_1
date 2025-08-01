@@ -1,0 +1,45 @@
+#include <avr/io.h>
+#include <util/delay.h>
+
+#define BUZZER_PIN PD6
+#define BUZZER_DDR DDRD
+#define BUZZER_PORT PORTD
+
+void buzzer_init() {
+    BUZZER_DDR |= (1 << BUZZER_PIN);  // Ustaw pin jako wyjœcie
+}
+
+void play_tone(uint16_t frequency, uint16_t duration_ms) {
+    uint16_t delay_us = 1000000UL / (frequency * 2); // pó³okres w µs
+    uint32_t cycles = (uint32_t)frequency * duration_ms / 1000;
+
+    for (uint32_t i = 0; i < cycles; i++) {
+        BUZZER_PORT |= (1 << BUZZER_PIN);
+        _delay_us(delay_us);
+        BUZZER_PORT &= ~(1 << BUZZER_PIN);
+        _delay_us(delay_us);
+    }
+}
+
+uint16_t adc_read() {
+    ADMUX = (1 << REFS0); // Vref = AVcc, kana³ ADC0
+    ADCSRA = (1 << ADEN) | (1 << ADPS2) | (1 << ADPS1); // w³¹cz ADC, prescaler 64
+    ADCSRA |= (1 << ADSC); // start konwersji
+    while (ADCSRA & (1 << ADSC));
+    return ADC;
+}
+
+int main() {
+    buzzer_init();
+
+    ADMUX = (1 << REFS0); // ADC0
+    ADCSRA = (1 << ADEN) | (1 << ADPS2) | (1 << ADPS1);
+
+    while (1) {
+        uint16_t val = adc_read(); // 0–1023
+        uint16_t freq = 200 + ((uint32_t)val * 1800) / 1023; // 200–2000 Hz
+
+        play_tone(freq, 100); // 100 ms dŸwiêku
+        _delay_ms(50);
+    }
+}

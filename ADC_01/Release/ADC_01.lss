@@ -1,0 +1,231 @@
+
+ADC_01.elf:     file format elf32-avr
+
+Sections:
+Idx Name          Size      VMA       LMA       File off  Algn
+  0 .text         00000164  00000000  00000000  00000054  2**1
+                  CONTENTS, ALLOC, LOAD, READONLY, CODE
+  1 .comment      00000030  00000000  00000000  000001b8  2**0
+                  CONTENTS, READONLY
+  2 .note.gnu.avr.deviceinfo 0000003c  00000000  00000000  000001e8  2**2
+                  CONTENTS, READONLY
+  3 .debug_info   0000048c  00000000  00000000  00000224  2**0
+                  CONTENTS, READONLY, DEBUGGING
+  4 .debug_abbrev 0000044e  00000000  00000000  000006b0  2**0
+                  CONTENTS, READONLY, DEBUGGING
+  5 .debug_line   0000001a  00000000  00000000  00000afe  2**0
+                  CONTENTS, READONLY, DEBUGGING
+  6 .debug_str    0000017a  00000000  00000000  00000b18  2**0
+                  CONTENTS, READONLY, DEBUGGING
+
+Disassembly of section .text:
+
+00000000 <__vectors>:
+   0:	12 c0       	rjmp	.+36     	; 0x26 <__ctors_end>
+   2:	19 c0       	rjmp	.+50     	; 0x36 <__bad_interrupt>
+   4:	18 c0       	rjmp	.+48     	; 0x36 <__bad_interrupt>
+   6:	17 c0       	rjmp	.+46     	; 0x36 <__bad_interrupt>
+   8:	16 c0       	rjmp	.+44     	; 0x36 <__bad_interrupt>
+   a:	15 c0       	rjmp	.+42     	; 0x36 <__bad_interrupt>
+   c:	14 c0       	rjmp	.+40     	; 0x36 <__bad_interrupt>
+   e:	13 c0       	rjmp	.+38     	; 0x36 <__bad_interrupt>
+  10:	12 c0       	rjmp	.+36     	; 0x36 <__bad_interrupt>
+  12:	11 c0       	rjmp	.+34     	; 0x36 <__bad_interrupt>
+  14:	10 c0       	rjmp	.+32     	; 0x36 <__bad_interrupt>
+  16:	0f c0       	rjmp	.+30     	; 0x36 <__bad_interrupt>
+  18:	0e c0       	rjmp	.+28     	; 0x36 <__bad_interrupt>
+  1a:	0d c0       	rjmp	.+26     	; 0x36 <__bad_interrupt>
+  1c:	0c c0       	rjmp	.+24     	; 0x36 <__bad_interrupt>
+  1e:	0b c0       	rjmp	.+22     	; 0x36 <__bad_interrupt>
+  20:	0a c0       	rjmp	.+20     	; 0x36 <__bad_interrupt>
+  22:	09 c0       	rjmp	.+18     	; 0x36 <__bad_interrupt>
+  24:	08 c0       	rjmp	.+16     	; 0x36 <__bad_interrupt>
+
+00000026 <__ctors_end>:
+  26:	11 24       	eor	r1, r1
+  28:	1f be       	out	0x3f, r1	; 63
+  2a:	cf e5       	ldi	r28, 0x5F	; 95
+  2c:	d4 e0       	ldi	r29, 0x04	; 4
+  2e:	de bf       	out	0x3e, r29	; 62
+  30:	cd bf       	out	0x3d, r28	; 61
+  32:	4a d0       	rcall	.+148    	; 0xc8 <main>
+  34:	95 c0       	rjmp	.+298    	; 0x160 <_exit>
+
+00000036 <__bad_interrupt>:
+  36:	e4 cf       	rjmp	.-56     	; 0x0 <__vectors>
+
+00000038 <uart_init>:
+  38:	90 bd       	out	0x20, r25	; 32
+  3a:	89 b9       	out	0x09, r24	; 9
+  3c:	88 e0       	ldi	r24, 0x08	; 8
+  3e:	8a b9       	out	0x0a, r24	; 10
+  40:	08 95       	ret
+
+00000042 <uart_putc>:
+  42:	5d 9b       	sbis	0x0b, 5	; 11
+  44:	fe cf       	rjmp	.-4      	; 0x42 <uart_putc>
+  46:	8c b9       	out	0x0c, r24	; 12
+  48:	08 95       	ret
+
+0000004a <adc_init>:
+  4a:	80 e4       	ldi	r24, 0x40	; 64
+  4c:	87 b9       	out	0x07, r24	; 7
+  4e:	86 e8       	ldi	r24, 0x86	; 134
+  50:	86 b9       	out	0x06, r24	; 6
+  52:	08 95       	ret
+
+00000054 <adc_read>:
+  54:	87 b1       	in	r24, 0x07	; 7
+  56:	80 7f       	andi	r24, 0xF0	; 240
+  58:	87 b9       	out	0x07, r24	; 7
+  5a:	36 9a       	sbi	0x06, 6	; 6
+  5c:	36 99       	sbic	0x06, 6	; 6
+  5e:	fe cf       	rjmp	.-4      	; 0x5c <adc_read+0x8>
+  60:	84 b1       	in	r24, 0x04	; 4
+  62:	95 b1       	in	r25, 0x05	; 5
+  64:	08 95       	ret
+
+00000066 <delay_ms_var>:
+  66:	20 e0       	ldi	r18, 0x00	; 0
+  68:	30 e0       	ldi	r19, 0x00	; 0
+  6a:	28 17       	cp	r18, r24
+  6c:	39 07       	cpc	r19, r25
+  6e:	49 f0       	breq	.+18     	; 0x82 <delay_ms_var+0x1c>
+  70:	ef ec       	ldi	r30, 0xCF	; 207
+  72:	f7 e0       	ldi	r31, 0x07	; 7
+  74:	31 97       	sbiw	r30, 0x01	; 1
+  76:	f1 f7       	brne	.-4      	; 0x74 <delay_ms_var+0xe>
+  78:	00 c0       	rjmp	.+0      	; 0x7a <delay_ms_var+0x14>
+  7a:	00 00       	nop
+  7c:	2f 5f       	subi	r18, 0xFF	; 255
+  7e:	3f 4f       	sbci	r19, 0xFF	; 255
+  80:	f4 cf       	rjmp	.-24     	; 0x6a <delay_ms_var+0x4>
+  82:	08 95       	ret
+
+00000084 <buzzer_2kHz>:
+  84:	a0 e0       	ldi	r26, 0x00	; 0
+  86:	b0 e0       	ldi	r27, 0x00	; 0
+  88:	88 0f       	add	r24, r24
+  8a:	99 1f       	adc	r25, r25
+  8c:	aa 1f       	adc	r26, r26
+  8e:	bb 1f       	adc	r27, r27
+  90:	40 e0       	ldi	r20, 0x00	; 0
+  92:	50 e0       	ldi	r21, 0x00	; 0
+  94:	ba 01       	movw	r22, r20
+  96:	48 17       	cp	r20, r24
+  98:	59 07       	cpc	r21, r25
+  9a:	6a 07       	cpc	r22, r26
+  9c:	7b 07       	cpc	r23, r27
+  9e:	99 f0       	breq	.+38     	; 0xc6 <buzzer_2kHz+0x42>
+  a0:	96 9a       	sbi	0x12, 6	; 18
+  a2:	e3 ef       	ldi	r30, 0xF3	; 243
+  a4:	f1 e0       	ldi	r31, 0x01	; 1
+  a6:	31 97       	sbiw	r30, 0x01	; 1
+  a8:	f1 f7       	brne	.-4      	; 0xa6 <buzzer_2kHz+0x22>
+  aa:	00 c0       	rjmp	.+0      	; 0xac <buzzer_2kHz+0x28>
+  ac:	00 00       	nop
+  ae:	96 98       	cbi	0x12, 6	; 18
+  b0:	e3 ef       	ldi	r30, 0xF3	; 243
+  b2:	f1 e0       	ldi	r31, 0x01	; 1
+  b4:	31 97       	sbiw	r30, 0x01	; 1
+  b6:	f1 f7       	brne	.-4      	; 0xb4 <buzzer_2kHz+0x30>
+  b8:	00 c0       	rjmp	.+0      	; 0xba <buzzer_2kHz+0x36>
+  ba:	00 00       	nop
+  bc:	4f 5f       	subi	r20, 0xFF	; 255
+  be:	5f 4f       	sbci	r21, 0xFF	; 255
+  c0:	6f 4f       	sbci	r22, 0xFF	; 255
+  c2:	7f 4f       	sbci	r23, 0xFF	; 255
+  c4:	e8 cf       	rjmp	.-48     	; 0x96 <buzzer_2kHz+0x12>
+  c6:	08 95       	ret
+
+000000c8 <main>:
+  c8:	81 b3       	in	r24, 0x11	; 17
+  ca:	80 6c       	ori	r24, 0xC0	; 192
+  cc:	81 bb       	out	0x11, r24	; 17
+  ce:	89 e1       	ldi	r24, 0x19	; 25
+  d0:	90 e0       	ldi	r25, 0x00	; 0
+  d2:	b2 df       	rcall	.-156    	; 0x38 <uart_init>
+  d4:	ba df       	rcall	.-140    	; 0x4a <adc_init>
+  d6:	cc 24       	eor	r12, r12
+  d8:	ca 94       	dec	r12
+  da:	83 e0       	ldi	r24, 0x03	; 3
+  dc:	d8 2e       	mov	r13, r24
+  de:	e1 2c       	mov	r14, r1
+  e0:	f1 2c       	mov	r15, r1
+  e2:	b8 df       	rcall	.-144    	; 0x54 <adc_read>
+  e4:	9c 01       	movw	r18, r24
+  e6:	a6 eb       	ldi	r26, 0xB6	; 182
+  e8:	b3 e0       	ldi	r27, 0x03	; 3
+  ea:	2e d0       	rcall	.+92     	; 0x148 <__umulhisi3>
+  ec:	a7 01       	movw	r20, r14
+  ee:	96 01       	movw	r18, r12
+  f0:	09 d0       	rcall	.+18     	; 0x104 <__udivmodsi4>
+  f2:	e9 01       	movw	r28, r18
+  f4:	e2 96       	adiw	r28, 0x32	; 50
+  f6:	97 9a       	sbi	0x12, 7	; 18
+  f8:	ce 01       	movw	r24, r28
+  fa:	c4 df       	rcall	.-120    	; 0x84 <buzzer_2kHz>
+  fc:	97 98       	cbi	0x12, 7	; 18
+  fe:	ce 01       	movw	r24, r28
+ 100:	b2 df       	rcall	.-156    	; 0x66 <delay_ms_var>
+ 102:	ef cf       	rjmp	.-34     	; 0xe2 <main+0x1a>
+
+00000104 <__udivmodsi4>:
+ 104:	a1 e2       	ldi	r26, 0x21	; 33
+ 106:	1a 2e       	mov	r1, r26
+ 108:	aa 1b       	sub	r26, r26
+ 10a:	bb 1b       	sub	r27, r27
+ 10c:	fd 01       	movw	r30, r26
+ 10e:	0d c0       	rjmp	.+26     	; 0x12a <__udivmodsi4_ep>
+
+00000110 <__udivmodsi4_loop>:
+ 110:	aa 1f       	adc	r26, r26
+ 112:	bb 1f       	adc	r27, r27
+ 114:	ee 1f       	adc	r30, r30
+ 116:	ff 1f       	adc	r31, r31
+ 118:	a2 17       	cp	r26, r18
+ 11a:	b3 07       	cpc	r27, r19
+ 11c:	e4 07       	cpc	r30, r20
+ 11e:	f5 07       	cpc	r31, r21
+ 120:	20 f0       	brcs	.+8      	; 0x12a <__udivmodsi4_ep>
+ 122:	a2 1b       	sub	r26, r18
+ 124:	b3 0b       	sbc	r27, r19
+ 126:	e4 0b       	sbc	r30, r20
+ 128:	f5 0b       	sbc	r31, r21
+
+0000012a <__udivmodsi4_ep>:
+ 12a:	66 1f       	adc	r22, r22
+ 12c:	77 1f       	adc	r23, r23
+ 12e:	88 1f       	adc	r24, r24
+ 130:	99 1f       	adc	r25, r25
+ 132:	1a 94       	dec	r1
+ 134:	69 f7       	brne	.-38     	; 0x110 <__udivmodsi4_loop>
+ 136:	60 95       	com	r22
+ 138:	70 95       	com	r23
+ 13a:	80 95       	com	r24
+ 13c:	90 95       	com	r25
+ 13e:	9b 01       	movw	r18, r22
+ 140:	ac 01       	movw	r20, r24
+ 142:	bd 01       	movw	r22, r26
+ 144:	cf 01       	movw	r24, r30
+ 146:	08 95       	ret
+
+00000148 <__umulhisi3>:
+ 148:	a2 9f       	mul	r26, r18
+ 14a:	b0 01       	movw	r22, r0
+ 14c:	b3 9f       	mul	r27, r19
+ 14e:	c0 01       	movw	r24, r0
+ 150:	a3 9f       	mul	r26, r19
+ 152:	01 d0       	rcall	.+2      	; 0x156 <__umulhisi3+0xe>
+ 154:	b2 9f       	mul	r27, r18
+ 156:	70 0d       	add	r23, r0
+ 158:	81 1d       	adc	r24, r1
+ 15a:	11 24       	eor	r1, r1
+ 15c:	91 1d       	adc	r25, r1
+ 15e:	08 95       	ret
+
+00000160 <_exit>:
+ 160:	f8 94       	cli
+
+00000162 <__stop_program>:
+ 162:	ff cf       	rjmp	.-2      	; 0x162 <__stop_program>

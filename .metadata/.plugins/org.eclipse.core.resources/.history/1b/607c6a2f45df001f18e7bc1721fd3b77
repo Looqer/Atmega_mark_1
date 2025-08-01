@@ -1,0 +1,49 @@
+/*
+ * main.c
+ *
+ *  Created on: 16 kwi 2024
+ *      Author: Looqer
+ */
+
+#include <avr/io.h>
+#include <util/delay.h>
+#include <avr/interrupt.h>
+#include <avr/pgmspace.h>
+
+#define POT_PIN PC0  // Pin PC0 (ADC0) dla potencjometru
+
+// Funkcja inicjalizuj¹ca ADC
+void ADC_init() {
+    ADMUX = (1 << REFS0);               // Vcc jako napiêcie odniesienia
+    ADCSRA = (1 << ADEN) | (1 << ADPS2) | (1 << ADPS1);  // W³¹czenie ADC, prescaler 64
+}
+
+// Funkcja odczytuj¹ca wartoœæ z ADC
+uint16_t ADC_read(uint8_t channel) {
+    ADMUX = (ADMUX & 0xF0) | (channel & 0x0F);  // Wybór kana³u ADC
+    ADCSRA |= (1 << ADSC);                     // Rozpoczêcie konwersji
+    while (ADCSRA & (1 << ADSC));              // Czekaj na zakoñczenie konwersji
+    return ADC;                               // Zwróæ wynik konwersji
+}
+
+// Funkcja opóŸnienia (dla zmiennego czasu)
+void custom_delay(uint16_t ms) {
+    while (ms--) {
+        _delay_ms(1);  // Standardowe opóŸnienie 1 ms
+    }
+}
+
+int main (void) {
+    uint16_t adc_value = 0;
+    uint16_t delay_time = 0;
+
+    // Ustawienie portu D na wyjœcie (w³¹czamy diodê na PD7)
+    DDRD = 0xFF;
+    PORTD = 0xFF;
+
+    // Inicjalizacja ADC
+    ADC_init();
+
+    while(1) {
+        // Odczytujemy wartoœæ z potencjometru (0-1023)
+
